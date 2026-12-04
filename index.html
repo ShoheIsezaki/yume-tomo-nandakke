@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夢、友達、あとこれなんだっけ？ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 忘年会のバラエティ番組。騒がしく、でも読みやすく
+IDEA: 深夜バラエティの「ことばビンゴ」フリップ＋黄色テロップ
+PICTURE: パステルの歌詞ボード。当たりマスは虹色の枠がぐるぐる回る
+COLOUR/TYPE: 黒スタジオ地、テロップ黄 #ffe600＋赤グロー / Dela Gothic One＋M PLUS Rounded 1c
+LAYOUT: タイトル→ボード→操作→結果テロップ→歌詞入力→メンバー→履歴 */
+:root{color-scheme:dark;--bg:#0c0a0f;--ink:#f6f2ea;--mut:#a9a2b3;--yel:#ffe600;--red:#d0141e;--panel:#18151d;--line:#2f2936}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,4vw,44px) max(4vw,14px)}
+.wrap{max-width:1100px;margin:0 auto}
+.tel{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;color:var(--yel);-webkit-text-stroke:3px #3a0003;paint-order:stroke fill;text-shadow:0 0 6px var(--red),0 0 16px var(--red),0 3px 0 #5a0006}
+button,select,input,textarea{font:inherit;font-size:16px}
+button{font-weight:800;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 18px;cursor:pointer}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+</style></head><body>
+
+<style>.hd{padding-bottom:6px}.hd h1{margin:0;font-size:clamp(36px,6vw,58px);line-height:1.05}.hd p{margin:8px 0 0;color:var(--mut)}.hd b{color:var(--ink)}</style>
+<header class="band hd"><div class="wrap">
+<h1 class="tel">夢、友達、あとこれなんだっけ？ゲーム</h1>
+<p>歌詞を1フレーズずつ混ぜて、ルーレットで新しい語りを作ります。素材：<b id="songName">夢、友達、ロックンロール（語り）</b></p>
+</div></header>
+
+<style>
+.stage{padding-top:10px}
+#board{display:grid;border:3px solid #000;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.row{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(60px,9vw,92px);padding:6px 4px;color:#1b1b1b;font-weight:800;font-size:clamp(13px,1.9vw,21px);line-height:1.2;border:1px solid #707070;word-break:break-all;transition:transform .08s}
+.cell.on{outline:4px solid #fff;outline-offset:-4px;transform:scale(1.05);z-index:2;box-shadow:0 0 0 3px #000,0 8px 20px rgba(0,0,0,.55)}
+.cell.win{z-index:1}
+.cell.win::after{content:"";position:absolute;inset:2px;padding:5px;background:conic-gradient(from var(--a),#e11,#f90,#fe0,#3c3,#09f,#63f,#c0c,#e11);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rb 2s linear infinite}
+@keyframes rb{to{--a:360deg}}
+.cell.empty{color:#888;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+#go{background:var(--yel);color:#200;border-color:#000;font-size:20px;min-height:58px;padding:0 34px;box-shadow:0 4px 0 #8a6d00}
+#go:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6d00}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:flex;align-items:center;gap:6px;color:var(--mut);min-height:44px}
+.chk input{width:20px;height:20px}
+.live{margin:18px 0 0;min-height:1.4em;font-size:clamp(22px,3.6vw,36px);line-height:1.3;word-break:break-all}
+.live span{display:inline-block;margin-right:.35em;animation:pop .3s both}
+@keyframes pop{from{opacity:0;transform:scale(1.5)}}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+</style>
+<main class="band stage"><div class="wrap">
+<div id="board" aria-live="polite"></div>
+<div class="ctl">
+<button id="go">まわす！</button>
+<button id="shuf">盤面シャッフル</button>
+<div class="seg" role="group" aria-label="止め方"><button id="mAuto" aria-pressed="true">自動で止まる</button><button id="mMan" aria-pressed="false">タップで止める</button></div>
+<label class="chk"><input type="checkbox" id="snd" checked>効果音</label>
+<button id="fs">全画面</button>
+</div>
+<p class="note" id="stat">スペースキーでも回せます。</p>
+<p class="live tel" id="live"></p>
+</div></main>
+
+<style>
+.sec h2{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 6px}
+.sec .lead{color:var(--mut);margin:0 0 14px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;line-height:1.6;resize:vertical}
+#lyr{min-height:340px}
+.opt{display:grid;gap:12px;align-content:start}
+.opt label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.opt select,.opt input[type=text]{min-height:44px;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mut)}
+.chip.off{text-decoration:line-through;opacity:.6}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+</style>
+<hr>
+<section class="band sec"><div class="wrap">
+<h2>歌詞を入れる</h2>
+<p class="lead">「1番」「サビ」などの見出し行、または空行でブロックに分かれます。各ブロックの1番目のフレーズは1行目、2番目は2行目…と同じ順番の行に並ぶので、語りの流れを保ったまま混ざります（ブロックごとにフレーズ数が違うときは、位置の割合で揃えます）。</p>
+<div class="grid2">
+<div>
+<textarea id="lyr" spellcheck="false" aria-label="歌詞">1番
+いいかお前ら　おれの夢はな　日本武道館で　ライブをすることだ
+そのためにおれが　毎日毎日 何をやっているか　教えてやるよ
+
+2番
+友達を作ったり　ロックンロールを信じたり 　ミスったり笑ったり　またミスったり
+そんな感じだ　他に何がある　全然うまくなんか　いっちゃいねーけどな！
+
+3番
+忘れっぽくて　鳥とか言われてるし 寂しさなんて全て　忘れてやるよ
+けど忘れないのは　ロックンロールの興奮
+野球が大好きなくせに　未だにキャッチボールすら
+
+4番
+まともにした事のない　おれだけど 　プロ野球選手になれなくても
+ギターのコードくらいなら　Aと　Eと　Bと あとこれなんだっけ？
+
+5番
+まあそんくらいなら　できるんじゃねーかなって 　そしたら世界が　変わるんじゃねーかなって
+そんな気がしたんだよ　ビートルズを聴いた時 　理由なんてねーよ　探すつもりもねーよ
+
+6番
+おれが住む街東京には　夢がある 　友達がたくさんいる　ロックンロールがある
+けどそれと同じくらい　寂しさがある 　おれだってそんくらい　わかってんだよ！！！
+
+7番
+わかってるからもっと　夢を見るんだよ！！！
+わかってるからもっと　友達を作るんだよ！！！
+わかってるからもっと　ロックンロールを信じるんだよ！！！
+だからって全然うまくなんか
+いっちゃいねーけどな！！！
+
+サビ
+ラララララーラララーラーライフ
+WOWOWWOW yeah yeah yeah
+夢、友達、ロックンロール
+そんな感じだ　他に何がある？
+
+8番
+ところでお前ら最近　調子はどうよ？ 　相変わらずバカなことばっか　やってんのかよ？
+変わんねーな　成長しねーな 　いつまでも俺と同じで　ガキのまんまだな！
+
+サビ
+ラララララーラララーラーライフ
+WOWOWWOW yeah yeah yeah
+夢、友達、ロックンロール
+そんな感じだ　他に何がある？
+
+ラララララーラララーラーライフ
+WOWOWWOW yeah yeah yeah
+夢、友達、ロックンロール そんな感じだ
+笑えるだろ？
+
+ラララララーラララーラーライフ
+WOWOWWOW yeah yeah yeah
+夢、友達、ロックンロール
+夢、友達、ロックンロール
+
+9番
+もう一度言う　おれの夢はな 　日本武道館で　ライブをすることだ
+そのためにおれは　毎日毎日 ロックンロールをな　毎日信じてんだよ
+
+サビ
+夢、友達、ロックンロール
+夢、友達、ロックンロール
+夢、友達、ロックンロール
+夢、友達、ロックンロール
+
+Cメロ
+「愛」「平和」　それも大事だ
+「セックス」「ドラッグ」　勝手にやってろ！
+「おれ」は「おれで」　勝手にやるよ
+夢、友達、　ロックンロール</textarea>
+<div class="chips" id="chips"></div>
+</div>
+<div class="opt">
+<label>曲名<input type="text" id="song" value="夢、友達、ロックンロール（語り）"></label>
+<label>フレーズの区切り<select id="split"><option value="space">スペースと改行で区切る</option><option value="line">改行だけで区切る</option></select></label>
+<label class="chk" style="display:flex;font-weight:500;color:var(--ink)"><input type="checkbox" id="exc" checked>サビは混ぜない</label>
+<label>行の数（できあがるフレーズ数）<select id="rows"></select></label>
+<label>列の数（1行の候補数）<select id="cols"></select></label>
+<button id="reset">元の歌詞に戻す</button>
+</div>
+</div>
+</div></section>
+
+<hr>
+<section class="band sec"><div class="wrap">
+<h2>歌う人と罰ゲーム</h2>
+<p class="lead">結果画面のボタンで、ここからランダムに選びます。1行に1つずつ。</p>
+<div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<label class="opt"><span style="font-weight:800;font-size:14px">メンバー</span><textarea id="mem" rows="7" placeholder="ボーカル&#10;ギター&#10;ベース&#10;ドラム"></textarea></label>
+<label class="opt"><span style="font-weight:800;font-size:14px">罰ゲーム</span><textarea id="pen" rows="7">次の人の歌詞を全力で読み上げ
+一発ギャグ
+変顔で記念撮影
+武道館への意気込みを30秒スピーチ
+今年いちばんのミスを告白
+次の曲までエアギター</textarea></label>
+</div>
+</div></section>
+
+<style>
+#hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#hist li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#hist .t{font-weight:800;word-break:break-all}
+#hist .m{color:var(--mut);font-size:14px}
+.empty-h{color:var(--mut)}
+</style>
+<hr>
+<section class="band sec"><div class="wrap">
+<h2>これまでの結果</h2>
+<p class="lead">このブラウザにだけ残ります。SNSに載せるときのキャプション用にどうぞ。</p>
+<ul id="hist"></ul>
+<p class="empty-h" id="histEmpty">まだありません。まずは一回まわしてみてください。</p>
+<div class="ctl"><button id="clr">履歴を消す</button></div>
+</div></section>
+
+<style>
+#ov{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a0508,#000 70%);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(4vw,16px);gap:22px;overflow:auto}
+#ov.show{display:flex}
+#cap{font-size:var(--fs,8vmin);line-height:1.2;max-width:1150px;width:100%;word-break:break-all}
+#cap span{display:inline-block;margin-right:.25em;animation:pop .4s both}
+.pick{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.pill{font-family:"Dela Gothic One",sans-serif;font-size:clamp(18px,3vw,28px);padding:8px 22px;border-radius:18px;background:#fff;color:#111;min-width:7em;text-align:center}
+.pill small{display:block;font:800 13px "M PLUS Rounded 1c",sans-serif;color:#777}
+.ovctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--yel);color:#200;font-weight:800;padding:10px 18px;border-radius:12px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-label="結果">
+<div id="cap" class="tel"></div>
+<div class="pick"><div class="pill"><small>歌う人</small><span id="singer">？</span></div><div class="pill"><small>笑ったら罰ゲーム</small><span id="penOut">？</span></div></div>
+<div class="ovctl"><button id="bSing">歌う人を決める</button><button id="bPen">罰ゲームを決める</button><button id="bCopy">テキストをコピー</button><button id="bAgain">もう一回</button><button id="bClose">閉じる</button></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PAL=['#dfe4c3','#c9d7f0','#f6f3b6','#bff3dc','#d4dde6','#d7aeae','#f3d1e6','#cfe9f7','#f7dcbf','#d9cff2'];
+const HDR=/^\s*(?:[【\[［<＜(（][^\]］】>＞)）]{1,12}[】\]］>＞)）]|\d+\s*番|大?サビ\d*|[A-DＡ-Ｄ]メロ|イントロ|アウトロ|ブリッジ|間奏|語り\d*|verse\s*\d*|chorus|hook|bridge|intro|outro)\s*[:：]?\s*$/i;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const lines=id=>$(id).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+const lyr=$('lyr'),board=$('board'),live=$('live'),go=$('go');
+const DEF=lyr.defaultValue;
+$('rows').innerHTML='<option value="auto" selected>自動（歌詞のフレーズ数に合わせる）</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>`<option>${n}</option>`).join('');
+$('cols').innerHTML=[3,4,5,6,7,8].map(n=>`<option${n===6?' selected':''}>${n}</option>`).join('');
+
+const st={board:[],picks:[],spinning:false,mode:'auto',stopReq:null,hist:[],last:null};
+
+/* ---------- 保存 ---------- */
+const KEY='lyricRoulette.v3';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({lyr:lyr.value,song:$('song').value,split:$('split').value,exc:$('exc').checked,rows:$('rows').value,cols:$('cols').value,mem:$('mem').value,pen:$('pen').value,snd:$('snd').checked,mode:st.mode,hist:st.hist}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
+ if(d.lyr)lyr.value=d.lyr;if(d.song!=null)$('song').value=d.song;if(d.split)$('split').value=d.split;$('exc').checked=d.exc!==false;
+ if(d.rows)$('rows').value=d.rows;if(d.cols)$('cols').value=d.cols;if(d.mem!=null)$('mem').value=d.mem;if(d.pen!=null)$('pen').value=d.pen;
+ $('snd').checked=d.snd!==false;if(d.mode)setMode(d.mode);if(Array.isArray(d.hist))st.hist=d.hist}catch(e){}}
+
+/* ---------- 歌詞の解析 ---------- */
+function parse(){
+ const blocks=[];let name='',cur=null;
+ for(const raw of lyr.value.split(/\r?\n/)){
+  const l=raw.trim();
+  if(!l){cur=null;continue}
+  if(HDR.test(l)&&l.length<=16){name=l.replace(/[【】\[\]［］<>＜＞()（）:：]/g,'').trim();cur={name,ph:[]};blocks.push(cur);continue}
+  if(!cur){cur={name:name||`ブロック${blocks.length+1}`,ph:[]};blocks.push(cur)}
+  const parts=$('split').value==='line'?[l]:l.split(/[ 　\t]+/);
+  cur.ph.push(...parts.filter(Boolean));
+ }
+ return blocks.filter(b=>b.ph.length);
+}
+const isChorus=b=>/サビ|chorus|hook/i.test(b.name);
+function buckets(R){
+ const all=parse(),use=all.filter(b=>!($('exc').checked&&isChorus(b)));
+ if(!R){const f={};use.forEach(b=>f[b.ph.length]=(f[b.ph.length]||0)+1);R=+(Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0]||[6])[0]||6}
+ const bk=Array.from({length:R},()=>new Set());
+ use.forEach(b=>{const n=b.ph.length;b.ph.forEach((p,j)=>bk[Math.min(R-1,Math.floor(j*R/n))].add(p))});
+ const counts={};
+ $('chips').innerHTML=all.map(b=>{const off=$('exc').checked&&isChorus(b);return `<span class="chip${off?' off':''}">${esc(b.name)}・${b.ph.length}</span>`}).join('');
+ const total=use.reduce((s,b)=>s+b.ph.length,0);
+ $('stat').textContent=use.length?`${use.length}ブロック・${total}フレーズから混ぜています。スペースキーでも回せます。`:'歌詞が入っていません。下の欄に貼り付けてください。';
+ return bk.map(s=>[...s]);
+}
+
+/* ---------- 盤面 ---------- */
+function buildBoard(){
+ if(st.spinning)return;
+ const R=$('rows').value==='auto'?0:+$('rows').value,C=+$('cols').value;
+ st.board=buckets(R).map(a=>shuffle(a).slice(0,C));st.picks=[];
+ const c=C;
+ board.innerHTML=st.board.map((row,r)=>`<div class="row" style="--c:${c}">`+Array.from({length:c},(_,i)=>{const t=row[i];return `<div class="cell${t?'':' empty'}" id="c${r}-${i}" style="background:${PAL[r%PAL.length]}">${t?esc(t):'—'}</div>`}).join('')+'</div>').join('');
+ live.innerHTML='';
+ $('songName').textContent=$('song').value||'（曲名なし）';
+}
+function hi(r,i){document.querySelectorAll('.cell.on').forEach(e=>e.classList.remove('on'));const e=$(`c${r}-${i}`);if(e)e.classList.add('on')}
+
+/* ---------- 効果音 ---------- */
+let ac=null;
+function ensureAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,type='square',v=.04,when=0){if(!ac||!$('snd').checked)return;try{const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const tick=()=>tone(1500,.03);
+const ding=()=>{tone(880,.14,'triangle',.14);tone(1320,.25,'triangle',.12,.08)};
+const fanfare=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i===5?.6:.18,'sawtooth',.05,i*.12));
+
+/* ---------- ルーレット ---------- */
+async function autoRow(r,n){
+ const t=rnd(n),s=rnd(n),steps=n*3+((t-s+n)%n);
+ for(let i=0;i<=steps;i++){hi(r,(s+i)%n);tick();const p=i/steps;await sleep(40+340*p*p*p)}
+ return t;
+}
+function manualRow(r,n){
+ return new Promise(res=>{
+  let i=rnd(n),stopping=false,extra=0,delay=65;
+  go.textContent='ストップ！';
+  const step=()=>{i=(i+1)%n;hi(r,i);tick();
+   if(stopping){extra--;delay*=1.5;if(extra<=0){st.stopReq=null;res(i);return}}
+   setTimeout(step,delay)};
+  st.stopReq=()=>{if(!stopping){stopping=true;extra=2+rnd(3)}};
+  setTimeout(step,delay);
+ });
+}
+async function spinAll(){
+ ensureAudio();
+ if(st.spinning){if(st.stopReq)st.stopReq();return}
+ if(!st.board.some(r=>r.length)){toast('歌詞が入っていません');return}
+ if(st.picks.length)buildBoard();
+ st.spinning=true;st.picks=[];live.innerHTML='';
+ document.querySelectorAll('.cell.win').forEach(e=>e.classList.remove('win'));
+ if(st.mode==='auto')go.textContent='回転中…';
+ for(let r=0;r<st.board.length;r++){
+  const n=st.board[r].length;if(!n)continue;
+  $(`c${r}-0`).scrollIntoView({block:'nearest',behavior:'smooth'});
+  const idx=st.mode==='auto'?await autoRow(r,n):await manualRow(r,n);
+  hi(r,-1);$(`c${r}-${idx}`).classList.add('win');
+  const p=st.board[r][idx];st.picks.push(p);
+  const sp=document.createElement('span');sp.textContent=p;live.appendChild(sp);
+  ding();await sleep(st.mode==='auto'?380:250);
+ }
+ st.spinning=false;go.textContent='もう一回まわす';
+ finish();
+}
+
+/* ---------- 結果 ---------- */
+function finish(){
+ const text=st.picks.join('　');
+ st.last={text,song:$('song').value,singer:'',pen:'',at:Date.now()};
+ st.hist.unshift(st.last);st.hist=st.hist.slice(0,30);save();renderHist();
+ const len=st.picks.join('').length;
+ $('cap').style.setProperty('--fs',len<=16?'11vmin':len<=28?'9vmin':len<=44?'7.5vmin':len<=64?'6.2vmin':'5vmin');
+ $('cap').innerHTML='';
+ st.picks.forEach((p,i)=>{const s=document.createElement('span');s.textContent=p;s.style.animationDelay=i*.12+'s';$('cap').appendChild(s)});
+ $('singer').textContent='？';$('penOut').textContent='？';
+ $('ov').classList.add('show');fanfare();$('bSing').focus();
+}
+async function pillSpin(el,list,key){
+ if(!list.length){toast(key==='singer'?'下の「メンバー」に名前を入れてください':'下の「罰ゲーム」を入れてください');return}
+ ensureAudio();
+ for(let i=0;i<20;i++){el.textContent=list[rnd(list.length)];tick();await sleep(35+i*i*1.3)}
+ const f=list[rnd(list.length)];el.textContent=f;ding();
+ if(st.last){st.last[key]=f;save();renderHist()}
+}
+function shareText(h){return `【夢、友達、あとこれなんだっけ？ゲーム】${h.song||''}\n${h.text}`+(h.singer?`\n歌う人：${h.singer}`:'')+(h.pen?`\n罰ゲーム：${h.pen}`:'')}
+async function copy(t){
+ try{await navigator.clipboard.writeText(t);toast('コピーしました');return}catch(e){}
+ const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'コピーしました':'コピーできませんでした。長押しで選択してください');
+}
+function renderHist(){
+ const h=$('hist');h.innerHTML='';$('histEmpty').style.display=st.hist.length?'none':'';
+ st.hist.forEach(x=>{
+  const li=document.createElement('li'),d=document.createElement('div'),t=document.createElement('div'),m=document.createElement('div'),b=document.createElement('button');
+  t.className='t';t.textContent=x.text;m.className='m';
+  const dt=new Date(x.at);m.textContent=`${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`+(x.singer?`・歌う人 ${x.singer}`:'')+(x.pen?`・罰ゲーム ${x.pen}`:'');
+  b.textContent='コピー';b.onclick=()=>copy(shareText(x));
+  d.append(t,m);li.append(d,b);h.appendChild(li);
+ });
+}
+let tt;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1800)}
+function closeOv(){$('ov').classList.remove('show');go.focus()}
+function setMode(m){st.mode=m;$('mAuto').setAttribute('aria-pressed',m==='auto');$('mMan').setAttribute('aria-pressed',m==='manual');if(!st.spinning)go.textContent=st.picks.length?'もう一回まわす':'まわす！'}
+
+/* ---------- イベント ---------- */
+go.onclick=spinAll;
+$('shuf').onclick=()=>{if(st.spinning)return;buildBoard();go.textContent='まわす！'};
+$('mAuto').onclick=()=>{setMode('auto');save()};
+$('mMan').onclick=()=>{setMode('manual');save()};
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('この画面では全画面にできません'))}catch(e){toast('この画面では全画面にできません')}};
+$('bSing').onclick=()=>pillSpin($('singer'),lines('mem'),'singer');
+$('bPen').onclick=()=>pillSpin($('penOut'),lines('pen'),'pen');
+$('bCopy').onclick=()=>st.last&&copy(shareText(st.last));
+$('bAgain').onclick=()=>{closeOv();buildBoard();spinAll()};
+$('bClose').onclick=closeOv;
+$('clr').onclick=()=>{st.hist=[];save();renderHist()};
+$('reset').onclick=()=>{lyr.value=DEF;$('song').value='夢、友達、ロックンロール（語り）';buildBoard();save();toast('元の歌詞に戻しました')};
+let db;const re=()=>{clearTimeout(db);db=setTimeout(()=>{buildBoard();go.textContent='まわす！';save()},350)};
+['lyr','song'].forEach(id=>$(id).addEventListener('input',re));
+['split','exc','rows','cols'].forEach(id=>$(id).addEventListener('change',re));
+['mem','pen','snd'].forEach(id=>$(id).addEventListener('change',save));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('ov').classList.contains('show')){closeOv();return}
+ const tag=(e.target.tagName||'').toLowerCase();if(['textarea','input','select','button'].includes(tag))return;
+ if(e.code==='Space'&&!$('ov').classList.contains('show')){e.preventDefault();spinAll()}
+});
+
+load();buildBoard();renderHist();
+}
+</script>
+</body></html>

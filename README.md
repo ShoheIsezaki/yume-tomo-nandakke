@@ -17,4 +17,4 @@ https://shoheisezaki.github.io/yume-tomo-nandakke/
 
 ## 旧バージョン
 - `/v1/`（https://shoheisezaki.github.io/yume-tomo-nandakke/v1/）
-- gitタグ `v1`（`git checkout v1` で丸ごと戻せる）
+- ブランチ `v1`（旧版のコミットそのもの。`git checkout v1` で丸ごと戻せる）

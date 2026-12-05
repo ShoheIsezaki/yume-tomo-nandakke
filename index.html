@@ -2,90 +2,113 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>夢、友達、あとこれなんだっけ？ゲーム</title>
+<meta name="description" content="歌詞を1フレーズずつ混ぜてルーレットで新しい語りを作る、笑ったら罰ゲームのパーティーゲーム。by The R.O.X &amp; Gently Weeps Orchestra">
+<meta property="og:title" content="夢、友達、あとこれなんだっけ？ゲーム">
+<meta property="og:description" content="歌詞がルーレットで勝手に混ざる。笑ったら罰ゲーム。">
+<meta property="og:image" content="https://shoheisezaki.github.io/yume-tomo-nandakke/logo.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0a0d">
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 忘年会のバラエティ番組。騒がしく、でも読みやすく
-IDEA: 深夜バラエティの「ことばビンゴ」フリップ＋黄色テロップ
-PICTURE: パステルの歌詞ボード。当たりマスは虹色の枠がぐるぐる回る
-COLOUR/TYPE: 黒スタジオ地、テロップ黄 #ffe600＋赤グロー / Dela Gothic One＋M PLUS Rounded 1c
-LAYOUT: タイトル→ボード→操作→結果テロップ→歌詞入力→メンバー→履歴 */
-:root{color-scheme:dark;--bg:#0c0a0f;--ink:#f6f2ea;--mut:#a9a2b3;--yel:#ffe600;--red:#d0141e;--panel:#18151d;--line:#2f2936}
+/* VOICE: 忘年会のバラエティ番組。騒がしく、でも迷わない
+IDEA: バンドのロゴが看板のスタジオセット＋深夜番組のことばビンゴ
+PICTURE: トップはロゴ、ゲーム中はパステルの歌詞ボードと虹枠
+COLOUR/TYPE: 黒地、ロゴの赤 #c30d16、テロップ黄 #ffe600 / Dela Gothic One＋M PLUS Rounded 1c
+LAYOUT: 1画面1ステップ。トップ→罰ゲーム→メンバー→歌詞→結果→（繰り返し）→エンディング */
+:root{color-scheme:dark;--bg:#0b0a0d;--ink:#f6f2ea;--mut:#aaa3b2;--yel:#ffe600;--red:#c30d16;--panel:#17141b;--line:#2f2936}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
-.band{padding:clamp(18px,4vw,44px) max(4vw,14px)}
-.wrap{max-width:1100px;margin:0 auto}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;min-height:100vh}
 .tel{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;color:var(--yel);-webkit-text-stroke:3px #3a0003;paint-order:stroke fill;text-shadow:0 0 6px var(--red),0 0 16px var(--red),0 3px 0 #5a0006}
+.view{padding:clamp(16px,4vw,40px) max(4vw,14px) 48px;max-width:1100px;margin:0 auto}
 button,select,input,textarea{font:inherit;font-size:16px}
 button{font-weight:800;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 18px;cursor:pointer}
-button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.big{background:var(--yel);color:#200;border-color:#000;font-size:20px;min-height:58px;padding:0 30px;box-shadow:0 4px 0 #8a6d00}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6d00}
+.redb{background:var(--red);border-color:#000;color:#fff;box-shadow:0 4px 0 #5a0006}
+a{color:var(--yel)}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 8px}
+.mut{color:var(--mut)}
+.row-btn{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes pop{from{opacity:0;transform:scale(1.5)}}
 </style></head><body>
 
-<style>.hd{padding-bottom:6px}.hd h1{margin:0;font-size:clamp(36px,6vw,58px);line-height:1.05}.hd p{margin:8px 0 0;color:var(--mut)}.hd b{color:var(--ink)}</style>
-<header class="band hd"><div class="wrap">
-<h1 class="tel">夢、友達、あとこれなんだっけ？ゲーム</h1>
-<p>歌詞を1フレーズずつ混ぜて、ルーレットで新しい語りを作ります。素材：<b id="songName">夢、友達、ロックンロール（語り）</b></p>
-</div></header>
-
+<!-- ゲーム中の上部バー -->
 <style>
-.stage{padding-top:10px}
-#board{display:grid;border:3px solid #000;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6)}
-.row{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
-.cell{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(60px,9vw,92px);padding:6px 4px;color:#1b1b1b;font-weight:800;font-size:clamp(13px,1.9vw,21px);line-height:1.2;border:1px solid #707070;word-break:break-all;transition:transform .08s}
-.cell.on{outline:4px solid #fff;outline-offset:-4px;transform:scale(1.05);z-index:2;box-shadow:0 0 0 3px #000,0 8px 20px rgba(0,0,0,.55)}
-.cell.win{z-index:1}
-.cell.win::after{content:"";position:absolute;inset:2px;padding:5px;background:conic-gradient(from var(--a),#e11,#f90,#fe0,#3c3,#09f,#63f,#c0c,#e11);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rb 2s linear infinite}
-@keyframes rb{to{--a:360deg}}
-.cell.empty{color:#888;font-weight:500}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
-#go{background:var(--yel);color:#200;border-color:#000;font-size:20px;min-height:58px;padding:0 34px;box-shadow:0 4px 0 #8a6d00}
-#go:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6d00}
-.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{border:0;border-radius:0}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.chk{display:flex;align-items:center;gap:6px;color:var(--mut);min-height:44px}
-.chk input{width:20px;height:20px}
-.live{margin:18px 0 0;min-height:1.4em;font-size:clamp(22px,3.6vw,36px);line-height:1.3;word-break:break-all}
-.live span{display:inline-block;margin-right:.35em;animation:pop .3s both}
-@keyframes pop{from{opacity:0;transform:scale(1.5)}}
-.note{color:var(--mut);font-size:14px;margin:8px 0 0}
+#bar{position:sticky;top:0;z-index:20;background:rgba(11,10,13,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+#bar .in{max-width:1100px;margin:0 auto;padding:8px max(4vw,14px);display:flex;align-items:center;gap:12px}
+#bar img{width:40px;height:40px;mix-blend-mode:screen}
+#bar .t{flex:1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;line-height:1.3}
+#bar .t b{color:var(--yel)}
+#bar button{min-height:40px;padding:0 12px;font-size:14px}
 </style>
-<main class="band stage"><div class="wrap">
-<div id="board" aria-live="polite"></div>
-<div class="ctl">
-<button id="go">まわす！</button>
-<button id="shuf">盤面シャッフル</button>
-<div class="seg" role="group" aria-label="止め方"><button id="mAuto" aria-pressed="true">自動で止まる</button><button id="mMan" aria-pressed="false">タップで止める</button></div>
-<label class="chk"><input type="checkbox" id="snd" checked>効果音</label>
-<button id="fs">全画面</button>
-</div>
-<p class="note" id="stat">スペースキーでも回せます。</p>
-<p class="live tel" id="live"></p>
-</div></main>
+<div id="bar" hidden><div class="in">
+<img src="logo.png" alt="">
+<div class="t"><span id="barMode"></span><span id="barSinger" hidden>歌う人 <b></b></span><span id="barPen" hidden>笑ったら <b></b></span></div>
+<button id="toTop">トップへ</button>
+</div></div>
 
+<!-- トップ -->
 <style>
-.sec h2{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 6px}
-.sec .lead{color:var(--mut);margin:0 0 14px;max-width:70ch}
-.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
-@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
-textarea{width:100%;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;line-height:1.6;resize:vertical}
-#lyr{min-height:340px}
-.opt{display:grid;gap:12px;align-content:start}
+.hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center;margin-bottom:22px}
+.hero img{width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:screen}
+.hero h1{margin:0;font-size:clamp(34px,6.4vw,64px);line-height:1.12}
+.hero p{margin:12px 0 0;color:var(--mut)}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);text-align:center}.hero img{width:min(220px,60vw);margin:0 auto}}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{display:flex;align-items:baseline;gap:10px}
+.card h2 small{font:800 15px "M PLUS Rounded 1c",sans-serif;color:var(--yel)}
+.song{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#0f0d12;border-radius:12px;padding:12px 14px}
+.song b{display:block;font-size:13px;color:var(--mut);font-weight:800}
+.song span{font-family:"Dela Gothic One",sans-serif;font-size:18px}
+.yt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:800;white-space:nowrap}
+.yt::before{content:"";width:0;height:0;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+textarea,.inp{width:100%;background:#0f0d12;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+#lyr{min-height:300px;line-height:1.6;resize:vertical}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
 .opt label{display:grid;gap:4px;font-weight:800;font-size:14px}
-.opt select,.opt input[type=text]{min-height:44px;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:0 10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mut)}
-.chip.off{text-decoration:line-through;opacity:.6}
-hr{border:0;border-top:1px solid var(--line);margin:0}
+.opt select,.opt input[type=text]{min-height:44px;background:#0f0d12;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:0 10px}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px}
+.chk input{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:2px;background:#26212c;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;font-weight:800}
+.chip button{min-height:32px;width:32px;padding:0;border:0;background:none;color:var(--mut);font-size:18px;border-radius:50%}
+.chip.sm{font-size:13px;font-weight:500;padding:3px 10px;color:var(--mut)}
+.chip.off{text-decoration:line-through;opacity:.55}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-height:44px}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.start>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start}
+.start .big,.start button{width:100%}
+@media(max-width:640px){.start{grid-template-columns:minmax(0,1fr)}}
+footer{margin-top:28px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px}
 </style>
-<hr>
-<section class="band sec"><div class="wrap">
-<h2>歌詞を入れる</h2>
-<p class="lead">「1番」「サビ」などの見出し行、または空行でブロックに分かれます。各ブロックの1番目のフレーズは1行目、2番目は2行目…と同じ順番の行に並ぶので、語りの流れを保ったまま混ざります（ブロックごとにフレーズ数が違うときは、位置の割合で揃えます）。</p>
-<div class="grid2">
+<section id="v-top" class="view">
+<div class="hero">
+<img src="logo.png" alt="The R.O.X &amp; Gently Weeps Orchestra のロゴ">
 <div>
+<h1 class="tel">夢、友達、<br>あとこれなんだっけ？<br>ゲーム</h1>
+<p>歌詞を1フレーズずつ混ぜて、ルーレットで新しい語りを作ります。できた歌詞をメンバーが順番に歌って、笑ったら罰ゲーム。</p>
+</div>
+</div>
+
+<div class="cards">
+<div class="card">
+<h2>歌詞</h2>
+<div class="song"><div><b id="songArtist">The R.O.X &amp; GWO</b><span id="songTitle">夢、友達、ロックンロール</span></div><a class="yt" id="ytLink" href="https://youtu.be/rpPt0M5oXSU?si=qA_aI2OvoW3_c26m" target="_blank" rel="noopener">YouTubeで聴く</a></div>
+<div class="chips" id="blockChips"></div>
+<details id="lyrDet"><summary>歌詞を見る・入れ替える</summary>
+<p class="mut" style="margin:0 0 8px;font-size:14px">「1番」「サビ」などの見出し行か空行でブロックに分かれます。各ブロックの1番目のフレーズは1行目、2番目は2行目…に並びます。</p>
 <textarea id="lyr" spellcheck="false" aria-label="歌詞">1番
 いいかお前ら　おれの夢はな　日本武道館で　ライブをすることだ
 そのためにおれが　毎日毎日 何をやっているか　教えてやるよ
@@ -159,95 +182,182 @@ Cメロ
 「セックス」「ドラッグ」　勝手にやってろ！
 「おれ」は「おれで」　勝手にやるよ
 夢、友達、　ロックンロール</textarea>
-<div class="chips" id="chips"></div>
-</div>
 <div class="opt">
-<label>曲名<input type="text" id="song" value="夢、友達、ロックンロール（語り）"></label>
-<label>フレーズの区切り<select id="split"><option value="space">スペースと改行で区切る</option><option value="line">改行だけで区切る</option></select></label>
-<label class="chk" style="display:flex;font-weight:500;color:var(--ink)"><input type="checkbox" id="exc" checked>サビは混ぜない</label>
-<label>行の数（できあがるフレーズ数）<select id="rows"></select></label>
-<label>列の数（1行の候補数）<select id="cols"></select></label>
-<button id="reset">元の歌詞に戻す</button>
+<label>曲名<input type="text" id="song" value="夢、友達、ロックンロール"></label>
+<label>フレーズの区切り<select id="split"><option value="space">スペースと改行</option><option value="line">改行だけ</option></select></label>
+<label>行の数<select id="rows"></select></label>
+<label>列の数<select id="cols"></select></label>
+<label class="chk"><input type="checkbox" id="exc" checked>サビは混ぜない</label>
 </div>
+<div class="row-btn" style="margin-top:10px"><button id="lyrReset">元の歌詞に戻す</button></div>
+</details>
 </div>
-</div></section>
 
-<hr>
-<section class="band sec"><div class="wrap">
-<h2>歌う人と罰ゲーム</h2>
-<p class="lead">結果画面のボタンで、ここからランダムに選びます。1行に1つずつ。</p>
-<div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-<label class="opt"><span style="font-weight:800;font-size:14px">メンバー</span><textarea id="mem" rows="7" placeholder="ボーカル&#10;ギター&#10;ベース&#10;ドラム"></textarea></label>
-<label class="opt"><span style="font-weight:800;font-size:14px">罰ゲーム</span><textarea id="pen" rows="7">次の人の歌詞を全力で読み上げ
-一発ギャグ
-変顔で記念撮影
-武道館への意気込みを30秒スピーチ
-今年いちばんのミスを告白
-次の曲までエアギター</textarea></label>
+<div class="card">
+<h2>メンバー <small id="memCount"></small></h2>
+<div class="chips" id="memChips"></div>
+<form class="add" id="memForm"><input class="inp" id="memIn" placeholder="名前を追加（、区切りで複数OK）" aria-label="メンバー名"><button>追加</button></form>
+<div class="row-btn" style="margin-top:10px"><button id="memClear">クリア</button><button id="memReset">初期メンバーに戻す</button></div>
 </div>
-</div></section>
+</div>
 
+<div class="start">
+<div><button class="big" id="startGame">ゲームスタート</button><span class="mut" style="font-size:14px">罰ゲームを決めて、メンバー全員が1回ずつ歌います。</span></div>
+<div><button class="redb" style="min-height:58px;font-size:18px" id="startYuru">ゆるふわモード</button><span class="mut" style="font-size:14px">メンバーも罰ゲームもなし。とりあえず歌詞を混ぜて遊べます。</span></div>
+</div>
+
+<footer><span>by ISE the R.O.X</span><a href="https://fanme.link/@R.O.XGWO" target="_blank" rel="noopener">The R.O.X &amp; GWO をフォロー</a><a href="v1/">旧バージョン</a></footer>
+</section>
+
+<!-- 罰ゲーム選択 -->
 <style>
-#hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-#hist li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-#hist .t{font-weight:800;word-break:break-all}
-#hist .m{color:var(--mut);font-size:14px}
-.empty-h{color:var(--mut)}
+#penGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.pn{position:relative;text-align:left;min-height:60px;padding:8px 26px 8px 12px;font-size:15px;font-weight:800;line-height:1.35;background:var(--panel)}
+.pn[aria-pressed=true]{background:var(--yel);color:#200;border-color:#000}
+.pn.on{outline:4px solid #fff;outline-offset:-2px;transform:scale(1.03)}
+.pn .x{position:absolute;top:2px;right:2px;min-height:32px;width:32px;padding:0;border:0;background:none;color:inherit;opacity:.6}
+.sel{font-size:clamp(22px,3.4vw,34px);line-height:1.3;margin:6px 0 14px;min-height:1.3em}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 </style>
-<hr>
-<section class="band sec"><div class="wrap">
-<h2>これまでの結果</h2>
-<p class="lead">このブラウザにだけ残ります。SNSに載せるときのキャプション用にどうぞ。</p>
-<ul id="hist"></ul>
-<p class="empty-h" id="histEmpty">まだありません。まずは一回まわしてみてください。</p>
-<div class="ctl"><button id="clr">履歴を消す</button></div>
-</div></section>
+<section id="v-pen" class="view" hidden>
+<h2>笑ったら罰ゲーム、何にする？</h2>
+<p class="mut" style="margin:0">タップで選ぶか、ルーレットにおまかせ。自分で書き足すこともできます。</p>
+<p class="mut" style="margin:16px 0 0;font-size:14px">決まった罰ゲーム</p>
+<div class="sel tel" id="penSel">まだ決まっていません</div>
+<div class="row-btn"><button class="big" id="penOk" disabled>これで決定！メンバーを決める</button><button class="redb" id="penRand">ランダムで決める</button></div>
+<div id="penGrid"></div>
+<form class="add" id="penForm"><input class="inp" id="penIn" placeholder="罰ゲームを自分で入力" aria-label="罰ゲーム"><button>追加して選ぶ</button></form>
+<div class="next"><button id="penDefault">初期リストに戻す</button><button id="penBack">戻る</button></div>
+</section>
 
+<!-- メンバールーレット -->
 <style>
-#ov{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a0508,#000 70%);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(4vw,16px);gap:22px;overflow:auto}
+.prog{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.prog span{padding:4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:800;font-size:14px}
+.prog span.done{opacity:.4;text-decoration:line-through}
+.prog span.cur{background:var(--yel);color:#200;border-color:#000}
+.slot{display:grid;place-items:center;min-height:clamp(180px,30vw,280px);border-radius:20px;background:radial-gradient(ellipse at 50% 40%,#3a080c,#120d14 70%);border:3px solid var(--red);margin-bottom:18px;padding:16px;text-align:center}
+#slotName{font-size:clamp(44px,10vw,110px);line-height:1.1;word-break:break-all}
+#slotName.pop{animation:pop .35s both}
+#slotLead{color:var(--mut);font-weight:800;margin-bottom:4px}
+</style>
+<section id="v-mem" class="view" hidden>
+<h2 id="memHead">次に歌うのは…</h2>
+<div class="prog" id="memProg"></div>
+<div class="slot"><div><div id="slotLead"></div><div id="slotName" class="tel">？</div></div></div>
+<div class="row-btn"><button class="big" id="memSpin">ルーレットスタート</button><button class="big" id="memGo" hidden>この人の歌詞をつくる</button></div>
+</section>
+
+<!-- 歌詞ボード -->
+<style>
+.who{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:12px}
+.who .n{font-size:clamp(26px,4.4vw,44px);line-height:1.1}
+#board{display:grid;border:3px solid #000;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.brow{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr))}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(52px,7vw,80px);padding:5px 4px;color:#1b1b1b;font-weight:800;font-size:clamp(13px,1.8vw,20px);line-height:1.2;border:1px solid #707070;word-break:break-all;transition:transform .08s}
+.cell.on{outline:4px solid #fff;outline-offset:-4px;transform:scale(1.05);z-index:2;box-shadow:0 0 0 3px #000,0 8px 20px rgba(0,0,0,.55)}
+.cell.win{z-index:1}
+.cell.win::after{content:"";position:absolute;inset:2px;padding:5px;background:conic-gradient(from var(--a),#e11,#f90,#fe0,#3c3,#09f,#63f,#c0c,#e11);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rb 2s linear infinite}
+@keyframes rb{to{--a:360deg}}
+.cell.empty{color:#888;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true],#fast[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.live{margin:16px 0 0;min-height:1.4em;font-size:clamp(22px,3.6vw,36px);line-height:1.3;word-break:break-all}
+.live span{display:inline-block;margin-right:.35em;animation:pop .3s both}
+</style>
+<section id="v-board" class="view" hidden>
+<div class="who" id="who"></div>
+<div id="board" aria-live="polite"></div>
+<div class="ctl">
+<button class="big" id="go">スタート</button>
+<button id="fast" aria-pressed="false">早回し ▶▶</button>
+<div class="seg" role="group" aria-label="止め方"><button id="mAuto" aria-pressed="true">自動で止まる</button><button id="mMan" aria-pressed="false">タップで止める</button></div>
+<button id="shuf">盤面シャッフル</button>
+<label class="chk mut"><input type="checkbox" id="snd" checked>効果音</label>
+</div>
+<p class="live tel" id="live"></p>
+</section>
+
+<!-- エンディング -->
+<style>
+.end{text-align:center;display:grid;gap:18px;justify-items:center}
+.end img{width:min(240px,60vw);mix-blend-mode:screen}
+.end h2{font-size:clamp(32px,6vw,58px);margin:0}
+#endList{list-style:none;padding:0;margin:0;display:grid;gap:10px;width:100%;max-width:760px;text-align:left}
+#endList li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#endList b{color:var(--yel);display:block;font-size:14px}
+.fanme{background:var(--panel);border:2px solid var(--red);border-radius:16px;padding:18px;max-width:560px}
+.fanme a{display:inline-block;margin-top:8px;font-weight:800;font-size:18px;word-break:break-all}
+</style>
+<section id="v-end" class="view end" hidden>
+<img src="logo.png" alt="The R.O.X &amp; Gently Weeps Orchestra のロゴ">
+<h2 class="tel">プレイしてくれて<br>ありがとう！</h2>
+<ul id="endList"></ul>
+<div class="row-btn" style="justify-content:center"><button id="endCopy">全員の歌詞をコピー</button><button class="big" id="endTop">トップへ戻る</button></div>
+<div class="fanme">よかったらSNSフォローしてね<br><span class="mut">by ISE the R.O.X</span><br><a href="https://fanme.link/@R.O.XGWO" target="_blank" rel="noopener">fanme.link/@R.O.XGWO</a></div>
+</section>
+
+<!-- 結果オーバーレイ -->
+<style>
+#ov{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#2a0508,#000 70%);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(4vw,16px);gap:20px;overflow:auto}
 #ov.show{display:flex}
+#ovWho{font-weight:800;color:#fff;font-size:clamp(16px,2.4vw,22px)}
+#ovWho b{color:var(--yel)}
 #cap{font-size:var(--fs,8vmin);line-height:1.2;max-width:1150px;width:100%;word-break:break-all}
 #cap span{display:inline-block;margin-right:.25em;animation:pop .4s both}
-.pick{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.pill{font-family:"Dela Gothic One",sans-serif;font-size:clamp(18px,3vw,28px);padding:8px 22px;border-radius:18px;background:#fff;color:#111;min-width:7em;text-align:center}
+.pill{font-family:"Dela Gothic One",sans-serif;font-size:clamp(18px,3vw,26px);padding:8px 22px;border-radius:18px;background:#fff;color:#111;text-align:center}
 .pill small{display:block;font:800 13px "M PLUS Rounded 1c",sans-serif;color:#777}
 .ovctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--yel);color:#200;font-weight:800;padding:10px 18px;border-radius:12px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--yel);color:#200;font-weight:800;padding:10px 18px;border-radius:12px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.show{opacity:1}
 </style>
-<div id="ov" role="dialog" aria-modal="true" aria-label="結果">
+<div id="ov" role="dialog" aria-modal="true" aria-label="できあがった歌詞">
+<div id="ovWho"></div>
 <div id="cap" class="tel"></div>
-<div class="pick"><div class="pill"><small>歌う人</small><span id="singer">？</span></div><div class="pill"><small>笑ったら罰ゲーム</small><span id="penOut">？</span></div></div>
-<div class="ovctl"><button id="bSing">歌う人を決める</button><button id="bPen">罰ゲームを決める</button><button id="bCopy">テキストをコピー</button><button id="bAgain">もう一回</button><button id="bClose">閉じる</button></div>
+<div class="pill" id="ovPen" hidden><small>笑ったら罰ゲーム</small><span></span></div>
+<div class="ovctl" id="ovCtl"></div>
 </div>
 <div id="toast" role="status"></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const PAL=['#dfe4c3','#c9d7f0','#f6f3b6','#bff3dc','#d4dde6','#d7aeae','#f3d1e6','#cfe9f7','#f7dcbf','#d9cff2'];
-const HDR=/^\s*(?:[【\[［<＜(（][^\]］】>＞)）]{1,12}[】\]］>＞)）]|\d+\s*番|大?サビ\d*|[A-DＡ-Ｄ]メロ|イントロ|アウトロ|ブリッジ|間奏|語り\d*|verse\s*\d*|chorus|hook|bridge|intro|outro)\s*[:：]?\s*$/i;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const lines=id=>$(id).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-const lyr=$('lyr'),board=$('board'),live=$('live'),go=$('go');
-const DEF=lyr.defaultValue;
-$('rows').innerHTML='<option value="auto" selected>自動（歌詞のフレーズ数に合わせる）</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>`<option>${n}</option>`).join('');
+const GAME='夢、友達、あとこれなんだっけ？ゲーム';
+const PAL=['#dfe4c3','#c9d7f0','#f6f3b6','#bff3dc','#d4dde6','#d7aeae','#f3d1e6','#cfe9f7','#f7dcbf','#d9cff2','#e4e9c9','#c8e6e0'];
+const HDR=/^\s*(?:[【\[［<＜(（][^\]］】>＞)）]{1,12}[】\]］>＞)）]|\d+\s*番|大?サビ\d*|[A-DＡ-Ｄ]メロ|イントロ|アウトロ|ブリッジ|間奏|語り\d*|verse\s*\d*|chorus|hook|bridge|intro|outro)\s*[:：]?\s*$/i;
+const DEF_MEM=['ロックス','ましゅー','いせ','齋藤さん','タムリン','キャメロン','たけおり','puji','ジョニー'];
+const DEF_PEN=['一発ギャグ','変顔で記念撮影','武道館への意気込みを30秒スピーチ','今年いちばんのミスを告白','エアギターで30秒ソロ','「ラララララーライフ」を全力で熱唱','カメラ目線で次のライブの告知','渾身のシャウト','誰かのモノマネで一言','隣の人のいいところを3つ言う','次の人の語りを全力で読み上げ','語尾を「ロックンロール」にして次の番まで過ごす','恥ずかしい昔話をひとつ','全員の前で決めポーズ10秒','好きなコードを3つ答える（Aと、Eと、Bと…）','乾杯の音頭をとる'];
+const DEF_SONG='夢、友達、ロックンロール';
+const lyr=$('lyr'),DEF_LYR=lyr.defaultValue;
+$('rows').innerHTML='<option value="auto" selected>自動</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>`<option>${n}</option>`).join('');
 $('cols').innerHTML=[3,4,5,6,7,8].map(n=>`<option${n===6?' selected':''}>${n}</option>`).join('');
 
-const st={board:[],picks:[],spinning:false,mode:'auto',stopReq:null,hist:[],last:null};
+const st={members:DEF_MEM.slice(),pens:DEF_PEN.slice(),penSel:-1,board:[],picks:[],spinning:false,mode:'auto',fast:false,stopReq:null,
+ game:null};
 
 /* ---------- 保存 ---------- */
-const KEY='lyricRoulette.v3';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({lyr:lyr.value,song:$('song').value,split:$('split').value,exc:$('exc').checked,rows:$('rows').value,cols:$('cols').value,mem:$('mem').value,pen:$('pen').value,snd:$('snd').checked,mode:st.mode,hist:st.hist}))}catch(e){}}
+const KEY='yumeTomoNandakke.v2';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({lyr:lyr.value,song:$('song').value,split:$('split').value,exc:$('exc').checked,rows:$('rows').value,cols:$('cols').value,members:st.members,pens:st.pens,snd:$('snd').checked,mode:st.mode,fast:st.fast}))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
- if(d.lyr)lyr.value=d.lyr;if(d.song!=null)$('song').value=d.song;if(d.split)$('split').value=d.split;$('exc').checked=d.exc!==false;
- if(d.rows)$('rows').value=d.rows;if(d.cols)$('cols').value=d.cols;if(d.mem!=null)$('mem').value=d.mem;if(d.pen!=null)$('pen').value=d.pen;
- $('snd').checked=d.snd!==false;if(d.mode)setMode(d.mode);if(Array.isArray(d.hist))st.hist=d.hist}catch(e){}}
+ if(typeof d.lyr==='string')lyr.value=d.lyr;if(d.song!=null)$('song').value=d.song;if(d.split)$('split').value=d.split;$('exc').checked=d.exc!==false;
+ if(d.rows)$('rows').value=d.rows;if(d.cols)$('cols').value=d.cols;if(Array.isArray(d.members))st.members=d.members;if(Array.isArray(d.pens)&&d.pens.length)st.pens=d.pens;
+ $('snd').checked=d.snd!==false;if(d.mode)st.mode=d.mode;st.fast=!!d.fast}catch(e){}}
 
-/* ---------- 歌詞の解析 ---------- */
+/* ---------- 画面切り替え ---------- */
+const VIEWS=['top','pen','mem','board','end'];
+function show(v){VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);$('bar').hidden=v==='top';scrollTo(0,0);updBar()}
+function updBar(){const g=st.game;
+ $('barMode').textContent=!g?'':g.mode==='yuru'?'ゆるふわモード':g.current?`${g.done.length+1} / ${g.members.length}人目`:`${g.members.length}人でプレイ中`;
+ $('barSinger').hidden=!(g&&g.current);if(g&&g.current)$('barSinger').querySelector('b').textContent=g.current;
+ $('barPen').hidden=!(g&&g.pen);if(g&&g.pen)$('barPen').querySelector('b').textContent=g.pen}
+
+/* ---------- 歌詞 ---------- */
 function parse(){
  const blocks=[];let name='',cur=null;
  for(const raw of lyr.value.split(/\r?\n/)){
@@ -261,29 +371,34 @@ function parse(){
  return blocks.filter(b=>b.ph.length);
 }
 const isChorus=b=>/サビ|chorus|hook/i.test(b.name);
-function buckets(R){
+function buckets(){
  const all=parse(),use=all.filter(b=>!($('exc').checked&&isChorus(b)));
- if(!R){const f={};use.forEach(b=>f[b.ph.length]=(f[b.ph.length]||0)+1);R=+(Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0]||[6])[0]||6}
+ let R=$('rows').value==='auto'?0:+$('rows').value;
+ if(!R){const f={};use.forEach(b=>f[b.ph.length]=(f[b.ph.length]||0)+1);R=+((Object.entries(f).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0]||[6])[0])||6}
  const bk=Array.from({length:R},()=>new Set());
  use.forEach(b=>{const n=b.ph.length;b.ph.forEach((p,j)=>bk[Math.min(R-1,Math.floor(j*R/n))].add(p))});
- const counts={};
- $('chips').innerHTML=all.map(b=>{const off=$('exc').checked&&isChorus(b);return `<span class="chip${off?' off':''}">${esc(b.name)}・${b.ph.length}</span>`}).join('');
- const total=use.reduce((s,b)=>s+b.ph.length,0);
- $('stat').textContent=use.length?`${use.length}ブロック・${total}フレーズから混ぜています。スペースキーでも回せます。`:'歌詞が入っていません。下の欄に貼り付けてください。';
- return bk.map(s=>[...s]);
+ return {bk:bk.map(s=>[...s]),all,use};
+}
+function renderLyrInfo(){
+ const {all,use}=buckets();
+ $('blockChips').innerHTML=all.map(b=>{const off=$('exc').checked&&isChorus(b);return `<span class="chip sm${off?' off':''}">${esc(b.name)}・${b.ph.length}</span>`}).join('')||'<span class="mut">歌詞が入っていません</span>';
+ const isDef=lyr.value.trim()===DEF_LYR.trim();
+ $('songTitle').textContent=$('song').value||'（曲名なし）';
+ $('songArtist').textContent=isDef?'The R.O.X & GWO':'オリジナル歌詞';
+ $('ytLink').hidden=!isDef;
+ return use.length;
 }
 
-/* ---------- 盤面 ---------- */
-function buildBoard(){
- if(st.spinning)return;
- const R=$('rows').value==='auto'?0:+$('rows').value,C=+$('cols').value;
- st.board=buckets(R).map(a=>shuffle(a).slice(0,C));st.picks=[];
- const c=C;
- board.innerHTML=st.board.map((row,r)=>`<div class="row" style="--c:${c}">`+Array.from({length:c},(_,i)=>{const t=row[i];return `<div class="cell${t?'':' empty'}" id="c${r}-${i}" style="background:${PAL[r%PAL.length]}">${t?esc(t):'—'}</div>`}).join('')+'</div>').join('');
- live.innerHTML='';
- $('songName').textContent=$('song').value||'（曲名なし）';
+/* ---------- メンバー ---------- */
+function renderMem(){
+ $('memChips').innerHTML=st.members.map((m,i)=>`<span class="chip">${esc(m)}<button type="button" data-i="${i}" aria-label="${esc(m)}を外す">×</button></span>`).join('')||'<span class="mut">メンバーがいません</span>';
+ $('memCount').textContent=`合計 ${st.members.length}人`;
 }
-function hi(r,i){document.querySelectorAll('.cell.on').forEach(e=>e.classList.remove('on'));const e=$(`c${r}-${i}`);if(e)e.classList.add('on')}
+$('memChips').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;st.members.splice(+b.dataset.i,1);renderMem();save()};
+$('memForm').onsubmit=e=>{e.preventDefault();const add=$('memIn').value.split(/[、,，\n]+/).map(s=>s.trim()).filter(Boolean);
+ add.forEach(n=>{if(!st.members.includes(n))st.members.push(n)});$('memIn').value='';renderMem();save()};
+$('memClear').onclick=()=>{st.members=[];renderMem();save();$('memIn').focus()};
+$('memReset').onclick=()=>{st.members=DEF_MEM.slice();renderMem();save()};
 
 /* ---------- 効果音 ---------- */
 let ac=null;
@@ -293,16 +408,74 @@ const tick=()=>tone(1500,.03);
 const ding=()=>{tone(880,.14,'triangle',.14);tone(1320,.25,'triangle',.12,.08)};
 const fanfare=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i===5?.6:.18,'sawtooth',.05,i*.12));
 
-/* ---------- ルーレット ---------- */
+/* ---------- 罰ゲーム ---------- */
+function renderPen(){
+ $('penGrid').innerHTML=st.pens.map((p,i)=>`<button class="pn" id="pn${i}" data-i="${i}" aria-pressed="${i===st.penSel}">${esc(p)}${DEF_PEN.includes(p)?'':`<span class="x" data-x="${i}" role="button" aria-label="削除">×</span>`}</button>`).join('');
+ $('penSel').textContent=st.penSel>=0?st.pens[st.penSel]:'まだ決まっていません';
+ $('penOk').disabled=st.penSel<0;
+}
+let penSpinning=false;
+$('penGrid').onclick=e=>{if(penSpinning)return;const x=e.target.closest('[data-x]');
+ if(x){const i=+x.dataset.x;st.pens.splice(i,1);if(st.penSel===i)st.penSel=-1;else if(st.penSel>i)st.penSel--;renderPen();save();return}
+ const b=e.target.closest('.pn');if(!b)return;st.penSel=+b.dataset.i;renderPen()};
+$('penRand').onclick=async()=>{if(penSpinning||!st.pens.length)return;ensureAudio();penSpinning=true;$('penRand').disabled=true;
+ const n=st.pens.length,t=rnd(n);let i=rnd(n);const steps=n+12+((t-i+n)%n);
+ for(let k=0;k<=steps;k++){const idx=(i+k)%n;document.querySelectorAll('.pn.on').forEach(e=>e.classList.remove('on'));$('pn'+idx).classList.add('on');tick();const p=k/steps;await sleep(30+300*p*p*p)}
+ document.querySelectorAll('.pn.on').forEach(e=>e.classList.remove('on'));st.penSel=t;renderPen();ding();$('pn'+t).scrollIntoView({block:'nearest',behavior:'smooth'});
+ penSpinning=false;$('penRand').disabled=false};
+$('penForm').onsubmit=e=>{e.preventDefault();const v=$('penIn').value.trim();if(!v)return;let i=st.pens.indexOf(v);if(i<0){st.pens.push(v);i=st.pens.length-1}st.penSel=i;$('penIn').value='';renderPen();save()};
+$('penDefault').onclick=()=>{st.pens=DEF_PEN.slice();st.penSel=-1;renderPen();save()};
+$('penBack').onclick=()=>{st.game=null;show('top')};
+$('penOk').onclick=()=>{st.game.pen=st.pens[st.penSel];enterMem()};
+
+/* ---------- メンバールーレット ---------- */
+function remaining(){const g=st.game;return g.members.filter(m=>!g.done.includes(m))}
+function renderProg(){const g=st.game;$('memProg').innerHTML=g.members.map(m=>`<span class="${g.done.includes(m)?'done':m===g.current?'cur':''}">${esc(m)}</span>`).join('')}
+function enterMem(){
+ const g=st.game;g.current=null;show('mem');renderProg();
+ const rem=remaining();
+ $('memGo').hidden=true;$('memSpin').hidden=false;$('memSpin').disabled=false;
+ $('slotName').textContent='？';$('slotLead').textContent=`残り ${rem.length}人`;
+ $('memHead').textContent=g.done.length?'次に歌うのは…':'最初に歌うのは…';
+ if(rem.length===1){ /* 最後の1人はアニメーションなしで */
+  g.current=rem[0];$('memHead').textContent='ラストは…';$('slotLead').textContent='最後の1人';$('slotName').textContent=g.current;
+  $('memSpin').hidden=true;$('memGo').hidden=false;renderProg();updBar();
+ }
+}
+$('memSpin').onclick=async()=>{
+ const g=st.game,rem=remaining();if(!rem.length)return;ensureAudio();$('memSpin').disabled=true;
+ const pick=rem[rnd(rem.length)],el=$('slotName');el.classList.remove('pop');
+ for(let i=0;i<24;i++){let n=rem[rnd(rem.length)];if(rem.length>1&&n===el.textContent)n=rem[(rem.indexOf(n)+1)%rem.length];el.textContent=n;tick();await sleep(35+i*i*.8)}
+ el.textContent=pick;void el.offsetWidth;el.classList.add('pop');ding();
+ g.current=pick;$('slotLead').textContent='決定！';renderProg();updBar();
+ $('memSpin').hidden=true;$('memGo').hidden=false;$('memGo').focus();
+};
+$('memGo').onclick=()=>enterBoard();
+
+/* ---------- 歌詞ボード ---------- */
+function enterBoard(){
+ const g=st.game;show('board');
+ $('who').innerHTML=g.mode==='yuru'?`<span class="n tel">ゆるふわモード</span><span class="mut">スタートで歌詞をつくります</span>`
+  :`<span class="mut">歌う人</span><span class="n tel">${esc(g.current)}</span><span class="mut">笑ったら：<b style="color:var(--ink)">${esc(g.pen)}</b></span>`;
+ buildBoard();go.textContent='スタート';go.disabled=false;go.focus();
+}
+const board=$('board'),live=$('live'),go=$('go');
+function buildBoard(){
+ if(st.spinning)return;
+ const C=+$('cols').value,{bk}=buckets();
+ st.board=bk.map(a=>shuffle(a).slice(0,C));st.picks=[];
+ board.innerHTML=st.board.map((row,r)=>`<div class="brow" style="--c:${C}">`+Array.from({length:C},(_,i)=>{const t=row[i];return `<div class="cell${t?'':' empty'}" id="c${r}-${i}" style="background:${PAL[r%PAL.length]}">${t?esc(t):'—'}</div>`}).join('')+'</div>').join('');
+ live.innerHTML='';
+}
+function hi(r,i){document.querySelectorAll('.cell.on').forEach(e=>e.classList.remove('on'));const e=$(`c${r}-${i}`);if(e)e.classList.add('on')}
 async function autoRow(r,n){
- const t=rnd(n),s=rnd(n),steps=n*3+((t-s+n)%n);
- for(let i=0;i<=steps;i++){hi(r,(s+i)%n);tick();const p=i/steps;await sleep(40+340*p*p*p)}
+ const t=rnd(n),s=rnd(n),steps=(st.fast?n:n*3)+((t-s+n)%n);
+ for(let i=0;i<=steps;i++){hi(r,(s+i)%n);tick();const p=i/steps;await sleep((40+340*p*p*p)*(st.fast?.2:1))}
  return t;
 }
 function manualRow(r,n){
  return new Promise(res=>{
-  let i=rnd(n),stopping=false,extra=0,delay=65;
-  go.textContent='ストップ！';
+  let i=rnd(n),stopping=false,extra=0,delay=65;go.textContent='ストップ！';
   const step=()=>{i=(i+1)%n;hi(r,i);tick();
    if(stopping){extra--;delay*=1.5;if(extra<=0){st.stopReq=null;res(i);return}}
    setTimeout(step,delay)};
@@ -313,11 +486,10 @@ function manualRow(r,n){
 async function spinAll(){
  ensureAudio();
  if(st.spinning){if(st.stopReq)st.stopReq();return}
- if(!st.board.some(r=>r.length)){toast('歌詞が入っていません');return}
+ if(!st.board.some(r=>r.length)){toast('歌詞が入っていません。トップで歌詞を入れてください');return}
  if(st.picks.length)buildBoard();
- st.spinning=true;st.picks=[];live.innerHTML='';
- document.querySelectorAll('.cell.win').forEach(e=>e.classList.remove('win'));
- if(st.mode==='auto')go.textContent='回転中…';
+ st.spinning=true;st.picks=[];live.innerHTML='';$('shuf').disabled=true;
+ if(st.mode==='auto')go.textContent='つくってます…';
  for(let r=0;r<st.board.length;r++){
   const n=st.board[r].length;if(!n)continue;
   $(`c${r}-0`).scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -325,75 +497,93 @@ async function spinAll(){
   hi(r,-1);$(`c${r}-${idx}`).classList.add('win');
   const p=st.board[r][idx];st.picks.push(p);
   const sp=document.createElement('span');sp.textContent=p;live.appendChild(sp);
-  ding();await sleep(st.mode==='auto'?380:250);
+  ding();await sleep(st.fast?90:st.mode==='auto'?380:250);
  }
- st.spinning=false;go.textContent='もう一回まわす';
+ st.spinning=false;$('shuf').disabled=false;go.textContent='もう一回つくる';
  finish();
 }
+go.onclick=spinAll;
+$('shuf').onclick=()=>{if(!st.spinning){buildBoard();go.textContent='スタート'}};
+function setMode(m){st.mode=m;$('mAuto').setAttribute('aria-pressed',m==='auto');$('mMan').setAttribute('aria-pressed',m==='manual')}
+function setFast(f){st.fast=f;$('fast').setAttribute('aria-pressed',f)}
+$('mAuto').onclick=()=>{setMode('auto');save()};
+$('mMan').onclick=()=>{setMode('manual');save()};
+$('fast').onclick=()=>{setFast(!st.fast);save()};
 
 /* ---------- 結果 ---------- */
 function finish(){
- const text=st.picks.join('　');
- st.last={text,song:$('song').value,singer:'',pen:'',at:Date.now()};
- st.hist.unshift(st.last);st.hist=st.hist.slice(0,30);save();renderHist();
+ const g=st.game,text=st.picks.join('　');
  const len=st.picks.join('').length;
  $('cap').style.setProperty('--fs',len<=16?'11vmin':len<=28?'9vmin':len<=44?'7.5vmin':len<=64?'6.2vmin':'5vmin');
  $('cap').innerHTML='';
- st.picks.forEach((p,i)=>{const s=document.createElement('span');s.textContent=p;s.style.animationDelay=i*.12+'s';$('cap').appendChild(s)});
- $('singer').textContent='？';$('penOut').textContent='？';
- $('ov').classList.add('show');fanfare();$('bSing').focus();
+ st.picks.forEach((p,i)=>{const s=document.createElement('span');s.textContent=p;s.style.animationDelay=i*.1+'s';$('cap').appendChild(s)});
+ $('ovWho').innerHTML=g.mode==='yuru'?'できあがった歌詞':`<b>${esc(g.current)}</b> が歌う歌詞`;
+ $('ovPen').hidden=g.mode==='yuru';if(g.pen)$('ovPen').querySelector('span').textContent=g.pen;
+ st.lastText=text;
+ let btns;
+ if(g.mode==='yuru')btns=`<button class="big" data-a="again">もう一回</button><button data-a="copy">テキストをコピー</button><button data-a="close">ボードに戻る</button><button data-a="top">トップへ</button>`;
+ else{
+  const last=remaining().filter(m=>m!==g.current).length===0;
+  btns=`<button class="big" data-a="next">${last?'エンディングへ':'次のメンバーへ'}</button><button data-a="redo">作り直す</button><button data-a="copy">テキストをコピー</button>`;
+ }
+ $('ovCtl').innerHTML=btns;
+ $('ov').classList.add('show');fanfare();$('ovCtl').querySelector('button').focus();
 }
-async function pillSpin(el,list,key){
- if(!list.length){toast(key==='singer'?'下の「メンバー」に名前を入れてください':'下の「罰ゲーム」を入れてください');return}
+function closeOv(){$('ov').classList.remove('show')}
+$('ovCtl').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const g=st.game;
+ if(a==='copy'){copy(g.mode==='yuru'?`【${GAME}】\n${st.lastText}`:`【${GAME}】\n歌う人：${g.current}\n${st.lastText}\n笑ったら罰ゲーム：${g.pen}`);return}
+ closeOv();
+ if(a==='again'){buildBoard();spinAll()}
+ else if(a==='close'){go.focus()}
+ else if(a==='top'){st.game=null;show('top')}
+ else if(a==='redo'){buildBoard();go.textContent='スタート';go.focus()}
+ else if(a==='next'){g.results.push({name:g.current,text:st.lastText});g.done.push(g.current);g.current=null;
+  if(remaining().length)enterMem();else enterEnd()}
+};
+
+/* ---------- エンディング ---------- */
+function enterEnd(){
+ const g=st.game;show('end');$('bar').hidden=true;
+ $('endList').innerHTML=g.results.map(r=>`<li><b>${esc(r.name)}</b>${esc(r.text)}</li>`).join('');
+ fanfare();
+}
+$('endCopy').onclick=()=>{const g=st.game;if(!g)return;copy(`【${GAME}】\n罰ゲーム：${g.pen}\n\n`+g.results.map(r=>`${r.name}：${r.text}`).join('\n')+'\n\nhttps://fanme.link/@R.O.XGWO')};
+$('endTop').onclick=()=>{st.game=null;show('top')};
+
+/* ---------- スタート ---------- */
+$('startGame').onclick=()=>{
+ if(!renderLyrInfo()){toast('歌詞が入っていません');$('lyrDet').open=true;return}
+ if(!st.members.length){toast('メンバーを1人以上入れてください（ゆるふわモードならメンバーなしで遊べます）');$('memIn').focus();return}
  ensureAudio();
- for(let i=0;i<20;i++){el.textContent=list[rnd(list.length)];tick();await sleep(35+i*i*1.3)}
- const f=list[rnd(list.length)];el.textContent=f;ding();
- if(st.last){st.last[key]=f;save();renderHist()}
-}
-function shareText(h){return `【夢、友達、あとこれなんだっけ？ゲーム】${h.song||''}\n${h.text}`+(h.singer?`\n歌う人：${h.singer}`:'')+(h.pen?`\n罰ゲーム：${h.pen}`:'')}
+ st.game={mode:'game',members:st.members.slice(),done:[],current:null,pen:null,results:[]};
+ st.penSel=-1;renderPen();show('pen');
+};
+$('startYuru').onclick=()=>{
+ if(!renderLyrInfo()){toast('歌詞が入っていません');$('lyrDet').open=true;return}
+ ensureAudio();st.game={mode:'yuru',members:[],done:[],current:null,pen:null,results:[]};enterBoard();
+};
+$('toTop').onclick=()=>{if(st.spinning)return;if(st.game&&st.game.mode==='game'&&st.game.done.length&&!confirmTop())return;st.game=null;show('top')};
+let topArm=0;function confirmTop(){if(Date.now()-topArm<2500)return true;topArm=Date.now();toast('もう一度押すとトップに戻ります（進行はリセット）');return false}
+
+/* ---------- 共通 ---------- */
 async function copy(t){
  try{await navigator.clipboard.writeText(t);toast('コピーしました');return}catch(e){}
  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
- let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'コピーしました':'コピーできませんでした。長押しで選択してください');
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'コピーしました':'コピーできませんでした');
 }
-function renderHist(){
- const h=$('hist');h.innerHTML='';$('histEmpty').style.display=st.hist.length?'none':'';
- st.hist.forEach(x=>{
-  const li=document.createElement('li'),d=document.createElement('div'),t=document.createElement('div'),m=document.createElement('div'),b=document.createElement('button');
-  t.className='t';t.textContent=x.text;m.className='m';
-  const dt=new Date(x.at);m.textContent=`${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`+(x.singer?`・歌う人 ${x.singer}`:'')+(x.pen?`・罰ゲーム ${x.pen}`:'');
-  b.textContent='コピー';b.onclick=()=>copy(shareText(x));
-  d.append(t,m);li.append(d,b);h.appendChild(li);
- });
-}
-let tt;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1800)}
-function closeOv(){$('ov').classList.remove('show');go.focus()}
-function setMode(m){st.mode=m;$('mAuto').setAttribute('aria-pressed',m==='auto');$('mMan').setAttribute('aria-pressed',m==='manual');if(!st.spinning)go.textContent=st.picks.length?'もう一回まわす':'まわす！'}
-
-/* ---------- イベント ---------- */
-go.onclick=spinAll;
-$('shuf').onclick=()=>{if(st.spinning)return;buildBoard();go.textContent='まわす！'};
-$('mAuto').onclick=()=>{setMode('auto');save()};
-$('mMan').onclick=()=>{setMode('manual');save()};
-$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('この画面では全画面にできません'))}catch(e){toast('この画面では全画面にできません')}};
-$('bSing').onclick=()=>pillSpin($('singer'),lines('mem'),'singer');
-$('bPen').onclick=()=>pillSpin($('penOut'),lines('pen'),'pen');
-$('bCopy').onclick=()=>st.last&&copy(shareText(st.last));
-$('bAgain').onclick=()=>{closeOv();buildBoard();spinAll()};
-$('bClose').onclick=closeOv;
-$('clr').onclick=()=>{st.hist=[];save();renderHist()};
-$('reset').onclick=()=>{lyr.value=DEF;$('song').value='夢、友達、ロックンロール（語り）';buildBoard();save();toast('元の歌詞に戻しました')};
-let db;const re=()=>{clearTimeout(db);db=setTimeout(()=>{buildBoard();go.textContent='まわす！';save()},350)};
+let tt;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2400)}
+$('lyrReset').onclick=()=>{lyr.value=DEF_LYR;$('song').value=DEF_SONG;renderLyrInfo();save();toast('元の歌詞に戻しました')};
+let db;const re=()=>{clearTimeout(db);db=setTimeout(()=>{renderLyrInfo();save()},300)};
 ['lyr','song'].forEach(id=>$(id).addEventListener('input',re));
 ['split','exc','rows','cols'].forEach(id=>$(id).addEventListener('change',re));
-['mem','pen','snd'].forEach(id=>$(id).addEventListener('change',save));
+$('snd').addEventListener('change',save);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&$('ov').classList.contains('show')){closeOv();return}
- const tag=(e.target.tagName||'').toLowerCase();if(['textarea','input','select','button'].includes(tag))return;
- if(e.code==='Space'&&!$('ov').classList.contains('show')){e.preventDefault();spinAll()}
+ const tag=(e.target.tagName||'').toLowerCase();if(['textarea','input','select','button','a'].includes(tag))return;
+ if(e.code==='Space'&&!$('v-board').hidden&&!$('ov').classList.contains('show')){e.preventDefault();spinAll()}
 });
 
-load();buildBoard();renderHist();
+load();setMode(st.mode);setFast(st.fast);renderMem();renderLyrInfo();
 }
 </script>
 </body></html>
